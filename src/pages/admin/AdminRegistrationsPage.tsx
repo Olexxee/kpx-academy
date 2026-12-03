@@ -58,6 +58,12 @@ interface RegistrationPagination {
   totalPages: number;
 }
 
+interface RegistrationCancellationResult {
+  registration: Registration;
+  paymentReconciliationRequired: boolean;
+  unresolvedPaymentCount: number;
+}
+
 const PAGE_SIZE = 20;
 
 const registrationStatusStyles: Record<RegistrationStatus, string> = {
@@ -137,9 +143,19 @@ export default function AdminRegistrationsPage() {
         `/registrations/${encodeURIComponent(id)}/cancel`,
       );
 
-      return response.data.data as Registration;
+      return {
+        registration: response.data.data as Registration,
+        paymentReconciliationRequired:
+          response.data.paymentReconciliationRequired === true,
+        unresolvedPaymentCount: Number(response.data.unresolvedPaymentCount ?? 0),
+      } as RegistrationCancellationResult;
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      if (result.paymentReconciliationRequired) {
+        window.alert(
+          `Registration cancelled, but ${result.unresolvedPaymentCount} payment attempt(s) are still pending. This does not cancel or revoke Paystack authorization. Reconcile each reference in Paystack before taking further payment action.`,
+        );
+      }
       await queryClient.invalidateQueries({
         queryKey: ["admin", "registrations"],
       });
