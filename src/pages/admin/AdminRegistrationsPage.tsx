@@ -310,8 +310,6 @@ export default function AdminRegistrationsPage() {
                     </tr>
                   ))
                 : registrations.map((registration) => {
-                    const payment = registration.payments?.[0];
-
                     return (
                       <tr
                         key={registration.id}
