@@ -16,7 +16,15 @@ const exploreLinks = [
   { label: "Registration", to: "/register" },
 ];
 
-const legalLinks = [\n  { label: "Privacy Notice", to: "/privacy" },\n  { label: "Student Terms", to: "/terms" },\n  { label: "Refunds", to: "/refunds" },\n  { label: "Copyright", to: "/copyright" },\n  { label: "Cookies", to: "/cookies" },\n];\n\nconst footerLinkClass =
+const legalLinks = [
+  { label: "Privacy Notice", to: "/privacy" },
+  { label: "Student Terms", to: "/terms" },
+  { label: "Refunds", to: "/refunds" },
+  { label: "Copyright", to: "/copyright" },
+  { label: "Cookies", to: "/cookies" },
+];
+
+const footerLinkClass =
   "text-sm leading-6 text-white/80 transition-colors hover:text-[#F4DCD6] " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4DCD6]";
 
