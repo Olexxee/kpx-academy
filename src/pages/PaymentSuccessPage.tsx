@@ -6,6 +6,7 @@ import { verifyPayment } from "../features/payment/payments.api";
 type VerificationState =
   | "verifying"
   | "success"
+  | "review"
   | "pending"
   | "failed"
   | "error";
@@ -33,7 +34,9 @@ export const PaymentSuccessPage = () => {
 
         if (cancelled) return;
 
-        if (
+        if (result.status === "SUCCESS" && result.registrationNeedsReview) {
+          setStatus("review");
+        } else if (
           result.status === "SUCCESS" &&
           result.registrationStatus === "PAID"
         ) {
@@ -68,6 +71,7 @@ export const PaymentSuccessPage = () => {
                   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {status === "verifying" && "Verifying your payment."}
             {status === "success" && "Registration successful. Your payment has been confirmed."}
+            {status === "review" && "Your payment is confirmed, but enrolment requires academy review."}
             {status === "pending" && "Your payment is still being confirmed."}
             {status === "failed" && "Payment could not be confirmed."}
             {status === "error" && "We could not reach the payment verification service."}
@@ -117,6 +121,37 @@ export const PaymentSuccessPage = () => {
                 </p>
               )}
 
+              <Link
+                to="/"
+                className="mt-8 inline-flex rounded-control bg-primary px-6 py-3 font-semibold text-white transition hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2"
+              >
+                Return home
+              </Link>
+            </>
+          )}
+
+          {status === "review" && (
+            <>
+              <div className="mt-7 text-5xl" aria-hidden="true">
+                !
+              </div>
+              <h1 className="mt-5 font-heading text-3xl font-bold text-primary sm:text-4xl">
+                Payment received — enrolment under review
+              </h1>
+              <p className="mt-4 leading-7 text-text-muted">
+                Paystack has confirmed your payment. However, this registration
+                was already closed, so your enrolment has not been reactivated
+                automatically. KPX Academy must review the payment and contact
+                you about the next step.
+              </p>
+              <p className="mt-3 leading-7 text-text-muted">
+                Do not make another payment for this registration.
+              </p>
+              {reference && (
+                <p className="mt-6 break-all rounded-control bg-background p-4 font-mono text-xs text-text-muted">
+                  Payment reference: {reference}
+                </p>
+              )}
               <Link
                 to="/"
                 className="mt-8 inline-flex rounded-control bg-primary px-6 py-3 font-semibold text-white transition hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2"
