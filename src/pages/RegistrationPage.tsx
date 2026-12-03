@@ -1,11 +1,11 @@
-import React, { useMemo, useState, type FormEvent } from "react";
+import React, { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Mail, ShieldCheck, User } from "lucide-react";
 import {
-  getGuardianAuthorizationDocument,
+  getRegistrationLegalDocuments,
   initializePayment,
   verifyGuardianAuthorization,
-  type GuardianAuthorizationDocument,
+  type RegistrationLegalDocumentsResponse,
   type InitializePaymentData,
   type RegistrationAgeBand,
   type GuardianRelationship,
@@ -86,9 +86,15 @@ export default function RegistrationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingGuardian, setIsVerifyingGuardian] = useState(false);
   const [guardianChallenge, setGuardianChallenge] = useState<GuardianChallenge | null>(null);
-  const [guardianDocument, setGuardianDocument] = useState<GuardianAuthorizationDocument | null>(null);
+  const [registrationLegalDocuments, setRegistrationLegalDocuments] = useState<RegistrationLegalDocumentsResponse | null>(null);
+  const [legalDocumentsLoading, setLegalDocumentsLoading] = useState(true);
+  const [legalDocumentsError, setLegalDocumentsError] = useState("");
   const [guardianCode, setGuardianCode] = useState("");
   const [guardianAccepted, setGuardianAccepted] = useState(false);
+  const [guardianPrivacyAccepted, setGuardianPrivacyAccepted] = useState(false);
+  const [guardianTermsAccepted, setGuardianTermsAccepted] = useState(false);
+  const [privacyNoticeAccepted, setPrivacyNoticeAccepted] = useState(false);
+  const [studentTermsAccepted, setStudentTermsAccepted] = useState(false);
   const [pendingCheckoutData, setPendingCheckoutData] = useState<InitializePaymentData | null>(null);
 
   const availablePrograms = useMemo(
@@ -100,6 +106,27 @@ export default function RegistrationForm() {
     [availablePrograms, form.trainingProgramId],
   );
   const isMinor = form.ageBand === "UNDER_13" || form.ageBand === "AGE_13_TO_17";
+
+  useEffect(() => {
+    let active = true;
+    getRegistrationLegalDocuments()
+      .then((documents) => {
+        if (active) setRegistrationLegalDocuments(documents);
+      })
+      .catch((error: unknown) => {
+        if (active) setLegalDocumentsError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLegalDocumentsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getLegalDocument = (documentType: "PRIVACY_NOTICE" | "STUDENT_TERMS" | "GUARDIAN_AUTHORIZATION") =>
+    registrationLegalDocuments?.documents.find((document) => document.documentType === documentType);
+
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -122,6 +149,14 @@ export default function RegistrationForm() {
     trainingProgramId: form.trainingProgramId,
     ageBand: form.ageBand as RegistrationAgeBand,
     ageDeclaredBy: form.ageDeclaredBy,
+    ...(!isMinor
+      ? {
+          privacyNoticeDocumentId: getLegalDocument("PRIVACY_NOTICE")?.id,
+          studentTermsDocumentId: getLegalDocument("STUDENT_TERMS")?.id,
+          privacyNoticeAcknowledged: true as const,
+          studentTermsAccepted: true as const,
+        }
+      : {}),
     ...(isMinor
       ? {
           guardian: {
@@ -135,15 +170,20 @@ export default function RegistrationForm() {
 
   const handlePaymentResponse = async (payment: Awaited<ReturnType<typeof initializePayment>>, checkoutData: InitializePaymentData) => {
     if (payment.guardianVerificationRequired) {
-      const document = await getGuardianAuthorizationDocument();
+      const documents = await getRegistrationLegalDocuments();
+      if (documents.missingTypes.length > 0) {
+        throw new Error(`Required legal documents are not published: ${documents.missingTypes.join(", ")}`);
+      }
+      setRegistrationLegalDocuments(documents);
       setPendingCheckoutData(checkoutData);
-      setGuardianDocument(document);
       setGuardianChallenge({
         verificationToken: payment.verificationToken,
         expiresAt: payment.expiresAt,
       });
       setGuardianCode("");
       setGuardianAccepted(false);
+      setGuardianPrivacyAccepted(false);
+      setGuardianTermsAccepted(false);
       setGuardianError("");
       return;
     }
@@ -195,6 +235,23 @@ export default function RegistrationForm() {
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+    if (legalDocumentsLoading) {
+      setPaymentError("Legal documents are still loading. Please wait and try again.");
+      return;
+    }
+    if (legalDocumentsError) {
+      setPaymentError(`Unable to load the current legal documents: ${legalDocumentsError}`);
+      return;
+    }
+    if (!registrationLegalDocuments || registrationLegalDocuments.missingTypes.length > 0) {
+      const missing = registrationLegalDocuments?.missingTypes.join(", ") || "registration legal documents";
+      setPaymentError(`Registration is temporarily unavailable because these required documents are not published: ${missing}.`);
+      return;
+    }
+    if (!isMinor && (!privacyNoticeAccepted || !studentTermsAccepted)) {
+      setPaymentError("Please read and acknowledge the Privacy Notice and accept the Student Terms.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -217,8 +274,19 @@ export default function RegistrationForm() {
       setGuardianError("Enter the six-digit code sent to the guardian email address.");
       return;
     }
-    if (!guardianAccepted) {
-      setGuardianError("The parent or guardian must read and accept the authorization notice.");
+    if (!guardianAccepted || !guardianPrivacyAccepted || !guardianTermsAccepted) {
+      setGuardianError("The parent or guardian must acknowledge the Privacy Notice and accept the Student Terms and Guardian Authorization.");
+      return;
+    }
+    if (!registrationLegalDocuments || registrationLegalDocuments.missingTypes.length > 0) {
+      setGuardianError("The current registration legal documents are unavailable. Reload the page and try again.");
+      return;
+    }
+    const privacyDocument = getLegalDocument("PRIVACY_NOTICE");
+    const termsDocument = getLegalDocument("STUDENT_TERMS");
+    const authorizationDocument = getLegalDocument("GUARDIAN_AUTHORIZATION");
+    if (!privacyDocument || !termsDocument || !authorizationDocument) {
+      setGuardianError("One or more required legal documents are missing. Reload the page and try again.");
       return;
     }
 
@@ -227,7 +295,11 @@ export default function RegistrationForm() {
       await verifyGuardianAuthorization({
         verificationToken: guardianChallenge.verificationToken,
         code: guardianCode,
-        guardianAuthorizationDocumentId: guardianDocument.id,
+        privacyNoticeDocumentId: privacyDocument.id,
+        studentTermsDocumentId: termsDocument.id,
+        guardianAuthorizationDocumentId: authorizationDocument.id,
+        privacyNoticeAcknowledged: true,
+        studentTermsAccepted: true,
         authorizationAccepted: true,
       });
 
