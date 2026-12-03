@@ -606,3 +606,5 @@ The public calculator experience lives at **/calculators/resin** and contains tw
 ## Privacy and child-protection registration
 
 The registration age declaration, adult legal acceptance and guardian authorization interface are documented in [Phase 03 — Registration and guardian verification UI](docs/privacy-governance/phase-03-registration-flow.md). The frontend CI passes; its draft PR depends on backend legal-document and guardian-enforcement PRs. No changes are deployed.
+
+The public legal pages and admin legal-document editor are included in the registration governance work. They display published documents only; working legal drafts remain private in the backend repository until reviewed and published.
