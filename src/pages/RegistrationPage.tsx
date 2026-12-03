@@ -359,7 +359,7 @@ export default function RegistrationForm() {
               Choose your training programme, provide the student's details, and continue to secure checkout.
             </p>
 
-            {guardianChallenge && guardianDocument ? (
+            {guardianChallenge && registrationLegalDocuments ? (
               <form onSubmit={handleGuardianVerification} aria-busy={isVerifyingGuardian} className="mt-9 space-y-6 rounded-card border border-border bg-surface p-6">
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.16em] text-secondary">Guardian verification</p>
@@ -372,9 +372,13 @@ export default function RegistrationForm() {
                   </p>
                 </div>
 
-                <div className="max-h-64 overflow-y-auto rounded-control border border-border bg-background p-4">
-                  <h3 className="font-semibold text-primary">{guardianDocument.title} (version {guardianDocument.version})</h3>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{guardianDocument.content}</p>
+                <div className="max-h-64 space-y-4 overflow-y-auto rounded-control border border-border bg-background p-4">
+                  {registrationLegalDocuments.documents.map((document) => (
+                    <details key={document.id} className="border-b border-border pb-3 last:border-0">
+                      <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                    </details>
+                  ))}
                 </div>
 
                 <div>
@@ -395,6 +399,14 @@ export default function RegistrationForm() {
                 </div>
 
                 <label className="flex items-start gap-3 text-sm leading-6 text-text-muted">
+                  <input type="checkbox" checked={guardianPrivacyAccepted} onChange={(event) => setGuardianPrivacyAccepted(event.target.checked)} disabled={isVerifyingGuardian} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+                  <span>I have read and acknowledge the current Privacy Notice on behalf of the student.</span>
+                </label>
+                <label className="flex items-start gap-3 text-sm leading-6 text-text-muted">
+                  <input type="checkbox" checked={guardianTermsAccepted} onChange={(event) => setGuardianTermsAccepted(event.target.checked)} disabled={isVerifyingGuardian} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+                  <span>I have read and accept the current Student Terms on behalf of the student.</span>
+                </label>
+                <label className="flex items-start gap-3 text-sm leading-6 text-text-muted">
                   <input
                     type="checkbox"
                     checked={guardianAccepted}
@@ -403,7 +415,7 @@ export default function RegistrationForm() {
                     className="mt-1 h-4 w-4 shrink-0 accent-primary"
                   />
                   <span>
-                    I confirm that I am the student's parent, legal guardian or otherwise authorized carer, that I have authority to act for the student, and that I accept this guardian authorization notice.
+                    I confirm that I am the student's parent, legal guardian or otherwise authorized carer, that I have authority to act for the student, and that I accept the current Guardian Authorization.
                   </span>
                 </label>
 
@@ -415,7 +427,7 @@ export default function RegistrationForm() {
 
                 <button
                   type="submit"
-                  disabled={isVerifyingGuardian || !guardianCode || !guardianAccepted}
+                  disabled={isVerifyingGuardian || !guardianCode || !guardianAccepted || !guardianPrivacyAccepted || !guardianTermsAccepted}
                   className="flex w-full items-center justify-center gap-2 rounded-control bg-primary px-6 py-4 font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isVerifyingGuardian ? "Verifying guardian..." : "Verify and continue to payment"}
@@ -424,9 +436,10 @@ export default function RegistrationForm() {
                   type="button"
                   onClick={() => {
                     setGuardianChallenge(null);
-                    setGuardianDocument(null);
                     setGuardianCode("");
                     setGuardianAccepted(false);
+                    setGuardianPrivacyAccepted(false);
+                    setGuardianTermsAccepted(false);
                     setGuardianError("");
                   }}
                   disabled={isVerifyingGuardian}
@@ -595,6 +608,38 @@ export default function RegistrationForm() {
                   </>
                 )}
 
+                {!isMinor && registrationLegalDocuments && (
+                  <div className="space-y-4 rounded-card border border-border bg-background p-5">
+                    <h2 className="font-heading text-xl font-bold text-primary">Required legal documents</h2>
+                    {(["PRIVACY_NOTICE", "STUDENT_TERMS"] as const).map((type) => {
+                      const document = getLegalDocument(type);
+                      return document ? (
+                        <details key={document.id} className="rounded-control border border-border bg-surface p-4">
+                          <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
+                          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                        </details>
+                      ) : (
+                        <p key={type} className="text-sm text-error">The current {type.replaceAll("_", " ").toLowerCase()} is not published.</p>
+                      );
+                    })}
+                    <label className="flex items-start gap-3 text-sm leading-6 text-text-muted">
+                      <input type="checkbox" checked={privacyNoticeAccepted} onChange={(event) => setPrivacyNoticeAccepted(event.target.checked)} disabled={isSubmitting} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+                      <span>I have read and acknowledge the current Privacy Notice.</span>
+                    </label>
+                    <label className="flex items-start gap-3 text-sm leading-6 text-text-muted">
+                      <input type="checkbox" checked={studentTermsAccepted} onChange={(event) => setStudentTermsAccepted(event.target.checked)} disabled={isSubmitting} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+                      <span>I have read and accept the current Student Terms.</span>
+                    </label>
+                  </div>
+                )}
+
+                {legalDocumentsLoading && <p className="text-sm text-text-muted">Loading current legal documents...</p>}
+                {legalDocumentsError && <p role="alert" className="text-sm text-error">Unable to load legal documents: {legalDocumentsError}</p>}
+                {registrationLegalDocuments?.missingTypes.length ? (
+                  <p role="status" className="rounded-control border border-border bg-surface p-4 text-sm text-text-muted">
+                    Registration cannot proceed until the Academy publishes: {registrationLegalDocuments.missingTypes.join(", ")}.
+                  </p>
+                ) : null}
                 {paymentError && <div role="alert" className="rounded-control border border-error/20 bg-error/5 p-4 text-sm text-error">{paymentError}</div>}
 
                 <button
