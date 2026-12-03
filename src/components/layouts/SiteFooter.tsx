@@ -16,6 +16,14 @@ const exploreLinks = [
   { label: "Registration", to: "/register" },
 ];
 
+const legalLinks = [
+  { label: "Privacy Notice", to: "/privacy" },
+  { label: "Student Terms", to: "/terms" },
+  { label: "Refunds", to: "/refunds" },
+  { label: "Copyright", to: "/copyright" },
+  { label: "Cookies", to: "/cookies" },
+];
+
 const footerLinkClass =
   "text-sm leading-6 text-white/80 transition-colors hover:text-[#F4DCD6] " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4DCD6]";
@@ -84,8 +92,11 @@ export const SiteFooter = () => {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/20 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/20 pt-6 text-sm lg:flex-row lg:items-center lg:justify-between">
           <p className="text-white/80">{profile?.copyrightText || `© ${currentYear} ${profile?.organizationName || "KPX Academy"}. All rights reserved.`}</p>
+          <nav aria-label="Legal links" className="flex flex-wrap gap-x-4 gap-y-2">
+            {legalLinks.map((item) => <Link key={item.to} to={item.to} className={footerLinkClass}>{item.label}</Link>)}
+          </nav>
           <p className="font-medium text-white/80">Learn It. Build With It.</p>
         </div>
       </Container>
