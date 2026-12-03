@@ -22,6 +22,7 @@ const legalLinks = [
   { label: "Refunds", to: "/refunds" },
   { label: "Copyright", to: "/copyright" },
   { label: "Cookies", to: "/cookies" },
+  { label: "Privacy Request", to: "/privacy-request" },
 ];
 
 const footerLinkClass =

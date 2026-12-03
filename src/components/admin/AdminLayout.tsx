@@ -16,6 +16,7 @@ const links = [
   { to: "/admin/organization", label: "Organization info", icon: Building2 },
   { to: "/admin/faq", label: "FAQs", icon: CircleHelp },
   { to: "/admin/legal-documents", label: "Legal documents", icon: ShieldCheck },
+  { to: "/admin/privacy-requests", label: "Privacy requests", icon: ClipboardList },
   { to: "/admin/gallery", label: "Gallery", icon: Images },
   { to: "/admin/resources", label: "Resources", icon: FileText },
   { to: "/admin/souvenirs", label: "Souvenir management", icon: Package },

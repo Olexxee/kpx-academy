@@ -74,6 +74,7 @@ const ResourceReaderPage = lazy(() => import("./pages/ResourceReaderPage"));
 const GalleryPage = lazy(() => import("./pages/GalleryPage"));
 const FaqPage = lazy(() => import("./pages/FaqPage"));
 const LegalDocumentPage = lazy(() => import("./pages/LegalDocumentPage"));
+const PrivacyRequestPage = lazy(() => import("./pages/PrivacyRequestPage"));
 const ResinCalculatorPage = lazy(() => import("./features/calculators/resin/ResinCalculatorPage"));
 
 // Administrator-only modules remain independently split from public routes.
@@ -92,6 +93,7 @@ const AdminLogoPage = lazy(() => import("./pages/admin/AdminLogoPage"));
 const AdminOrganizationPage = lazy(() => import("./pages/admin/AdminOrganizationPage"));
 const AdminFaqPage = lazy(() => import("./pages/admin/AdminFaqPage"));
 const AdminLegalDocumentsPage = lazy(() => import("./pages/admin/AdminLegalDocumentsPage"));
+const AdminPrivacyRequestsPage = lazy(() => import("./pages/admin/AdminPrivacyRequestsPage"));
 
 const routeDefinitions = [
   {
@@ -115,6 +117,7 @@ const routeDefinitions = [
       { path: "/cookies", element: <LegalDocumentPage documentType="COOKIE_NOTICE" fallbackTitle="Cookie Notice" /> },
       { path: "/media-consent", element: <LegalDocumentPage documentType="MEDIA_RELEASE" fallbackTitle="Media and Testimonial Release" /> },
       { path: "/marketing", element: <LegalDocumentPage documentType="MARKETING_NOTICE" fallbackTitle="Marketing Consent" /> },
+      { path: "/privacy-request", element: <PrivacyRequestPage /> },
       { path: "/calculators/resin", element: <ResinCalculatorPage /> },
       { path: "/payment/success", element: <PaymentSuccessPage /> },
       { path: "/payment/failed", element: <PaymentFailedPage /> },
@@ -147,6 +150,7 @@ const routeDefinitions = [
           { path: "/admin/organization", element: <AdminOrganizationPage /> },
           { path: "/admin/faq", element: <AdminFaqPage /> },
           { path: "/admin/legal-documents", element: <AdminLegalDocumentsPage /> },
+          { path: "/admin/privacy-requests", element: <AdminPrivacyRequestsPage /> },
           { path: "/admin/gallery", element: <AdminSiteContentPage mode="gallery" /> },
           { path: "/admin/resources", element: <AdminSiteContentPage mode="resources" /> },
           { path: "/admin/souvenirs", element: <AdminSouvenirsPage /> },
