@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listAdminPrivacyRequests,
@@ -68,24 +68,34 @@ export default function AdminPrivacyRequestsPage() {
     }),
   });
 
-  useEffect(() => {
-    if (!selected) return;
-    setStatus(selected.status);
+
+  const openRequest = (request: PrivacyRequestRecord) => {
+    setSelected(request);
+    setStatus(request.status);
     setVerifyIdentity(false);
     setVerificationMethod("EMAIL_REPLY");
-    setIdentityNote(selected.identityVerificationNote ?? "");
-    setAssignedAdminId(selected.assignedAdminId ?? "");
-    setRegistrationId(selected.registrationId ?? "");
-    setDueAt(selected.dueAt ? new Date(new Date(selected.dueAt).getTime() - new Date(selected.dueAt).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "");
-    setDecisionReason(selected.decisionReason ?? "");
-    setResolutionSummary(selected.resolutionSummary ?? "");
+    setIdentityNote(request.identityVerificationNote ?? "");
+    setAssignedAdminId(request.assignedAdminId ?? "");
+    setRegistrationId(request.registrationId ?? "");
+    setDueAt(request.dueAt ? new Date(new Date(request.dueAt).getTime() - new Date(request.dueAt).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "");
+    setDecisionReason(request.decisionReason ?? "");
+    setResolutionSummary(request.resolutionSummary ?? "");
     setActionError("");
-  }, [selected]);
+  };
+
 
   const update = useMutation({
     mutationFn: (payload: UpdatePrivacyRequestInput) => updateAdminPrivacyRequest(selected!.id, payload),
     onSuccess: async (updated) => {
       setSelected(updated);
+      setStatus(updated.status);
+      setVerifyIdentity(false);
+      setIdentityNote(updated.identityVerificationNote ?? "");
+      setAssignedAdminId(updated.assignedAdminId ?? "");
+      setRegistrationId(updated.registrationId ?? "");
+      setDueAt(updated.dueAt ? new Date(new Date(updated.dueAt).getTime() - new Date(updated.dueAt).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "");
+      setDecisionReason(updated.decisionReason ?? "");
+      setResolutionSummary(updated.resolutionSummary ?? "");
       setActionError("");
       await client.invalidateQueries({ queryKey: ["privacy-requests", "admin"] });
     },
@@ -148,7 +158,7 @@ export default function AdminPrivacyRequestsPage() {
           <p className="text-xs text-slate-500">{requests.data?.pagination.total ?? 0} requests · first 50 shown</p>
           {(requests.data?.requests ?? []).length === 0 && <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No privacy requests match these filters.</p>}
           {(requests.data?.requests ?? []).map((request) => (
-            <button key={request.id} type="button" onClick={() => setSelected(request)} className={`w-full rounded-2xl border p-4 text-left transition hover:border-[#2A7F7F] ${selected?.id === request.id ? "border-[#2A7F7F] bg-[#2A7F7F]/5" : "border-slate-200 bg-white"}`}>
+            <button key={request.id} type="button" onClick={() => openRequest(request)} className={`w-full rounded-2xl border p-4 text-left transition hover:border-[#2A7F7F] ${selected?.id === request.id ? "border-[#2A7F7F] bg-[#2A7F7F]/5" : "border-slate-200 bg-white"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-slate-800">{request.requestReference}</span>
                 <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">{request.status.replaceAll("_", " ")}</span>
