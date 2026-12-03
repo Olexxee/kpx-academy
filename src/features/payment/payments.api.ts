@@ -16,6 +16,10 @@ export interface InitializePaymentData {
   trainingProgramId: string;
   ageBand: RegistrationAgeBand;
   ageDeclaredBy: AgeDeclaredBy;
+  privacyNoticeDocumentId?: string;
+  studentTermsDocumentId?: string;
+  privacyNoticeAcknowledged?: true;
+  studentTermsAccepted?: true;
   guardian?: {
     fullName: string;
     email: string;
@@ -46,6 +50,22 @@ export type InitializePaymentResponse =
   | GuardianVerificationRequiredResponse
   | PaymentInitializedResponse;
 
+export interface RegistrationLegalDocument {
+  id: string;
+  documentType: "PRIVACY_NOTICE" | "STUDENT_TERMS" | "GUARDIAN_AUTHORIZATION";
+  version: string;
+  title: string;
+  content: string;
+  contentHash: string;
+  effectiveAt: string | null;
+  publishedAt: string | null;
+}
+
+export interface RegistrationLegalDocumentsResponse {
+  documents: RegistrationLegalDocument[];
+  missingTypes: string[];
+}
+
 export interface GuardianAuthorizationDocument {
   id: string;
   documentType: "GUARDIAN_AUTHORIZATION";
@@ -60,7 +80,11 @@ export interface GuardianAuthorizationDocument {
 export interface VerifyGuardianAuthorizationData {
   verificationToken: string;
   code: string;
+  privacyNoticeDocumentId: string;
+  studentTermsDocumentId: string;
   guardianAuthorizationDocumentId: string;
+  privacyNoticeAcknowledged: true;
+  studentTermsAccepted: true;
   authorizationAccepted: true;
 }
 
@@ -80,6 +104,14 @@ export const initializePayment = async (
   const response = await registrationApi.post<
     ApiEnvelope<InitializePaymentResponse>
   >("/payments/initialize", data);
+
+  return response.data.data;
+};
+
+export const getRegistrationLegalDocuments = async (): Promise<RegistrationLegalDocumentsResponse> => {
+  const response = await registrationApi.get<
+    ApiEnvelope<RegistrationLegalDocumentsResponse>
+  >("/legal-documents/registration");
 
   return response.data.data;
 };
