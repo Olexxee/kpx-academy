@@ -267,7 +267,7 @@ export default function RegistrationForm() {
 
   const handleGuardianVerification = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isVerifyingGuardian || !guardianChallenge || !guardianDocument || !pendingCheckoutData) return;
+    if (isVerifyingGuardian || !guardianChallenge || !registrationLegalDocuments || !pendingCheckoutData) return;
 
     setGuardianError("");
     if (!/^\d{6}$/.test(guardianCode)) {
