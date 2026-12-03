@@ -92,6 +92,7 @@ export interface VerifyPaymentResponse {
   reference: string;
   status: "PENDING" | "SUCCESS" | "FAILED" | "ABANDONED" | "REVERSED";
   registrationStatus?: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | null;
+  registrationNeedsReview?: boolean;
   souvenirOrderStatus?: string | null;
   workshopBookingStatus?: string | null;
   workshopPaymentNeedsReview?: boolean;
