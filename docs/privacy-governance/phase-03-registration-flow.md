@@ -40,3 +40,12 @@ Adults must read the current Privacy Notice and Student Terms and separately ack
 ## Validation
 
 The frontend CI workflow runs TypeScript generation, production build, calculator tests and ESLint. This branch has not yet been merged or deployed.
+
+
+## Public legal pages and admin editor
+
+- Public routes display the latest published Privacy Notice, Student Terms, Refund Policy, Copyright/IP Policy, Cookie Notice, Media Release and Marketing Notice.
+- Footer navigation links to the main policy pages.
+- The admin workspace now includes a Legal Documents editor for creating/updating drafts, publishing reviewed versions and retiring published versions.
+- The backend remains authoritative: the UI cannot publish a draft containing unresolved placeholders, and published versions are immutable.
+- If a policy has not been published, its public page clearly says it is not yet available; the frontend does not substitute the working draft.
