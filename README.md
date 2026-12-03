@@ -601,3 +601,8 @@ The public calculator experience lives at **/calculators/resin** and contains tw
 - The Lip Care tool does not create or recommend recipes. It is a mathematical aid only and displays the formulation safety disclaimer.
 - Neither calculator sends or persists visitor entries. No backend, database, account or browser storage is used.
 - Calculation logic is isolated in `src/features/calculators/*/calculations.ts`; unit tests run through `npm test`.
+
+
+## Privacy and child-protection registration
+
+The registration age declaration and guardian authorization interface are documented in [Phase 03 — Registration and guardian verification UI](docs/privacy-governance/phase-03-registration-flow.md). This work is in a feature branch and depends on the backend guardian-enforcement changes; it is not yet deployed.
