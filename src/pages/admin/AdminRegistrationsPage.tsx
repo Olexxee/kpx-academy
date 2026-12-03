@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { registrationApi } from "../../lib/registrationApi";
+import { verifyPayment } from "../../features/payment/payments.api";
 
 type RegistrationStatus = "PENDING" | "PAID" | "CANCELLED" | "EXPIRED";
 
@@ -162,6 +163,23 @@ export default function AdminRegistrationsPage() {
     },
   });
 
+  const reconcileMutation = useMutation({
+    mutationFn: (reference: string) => verifyPayment(reference),
+    onSuccess: async (result) => {
+      const message = result.status === "SUCCESS"
+        ? result.registrationNeedsReview
+          ? "Paystack confirms this payment as SUCCESS, but the registration remains closed and requires academy review. Do not ask the student to pay again."
+          : "Paystack confirms this payment as SUCCESS. The registration settlement has been updated."
+        : result.status === "PENDING"
+          ? "Paystack still reports this transaction as PENDING. Do not create another payment attempt."
+          : `Paystack reports this transaction as ${result.status}. The provider result has been recorded; review the registration before taking further action.`;
+      window.alert(message);
+      await queryClient.invalidateQueries({
+        queryKey: ["admin", "registrations"],
+      });
+    },
+  });
+
   const registrations = query.data?.registrations ?? [];
   const pagination = query.data?.pagination;
 
@@ -214,6 +232,10 @@ export default function AdminRegistrationsPage() {
 
       {cancelMutation.isError && (
         <ErrorBanner message={getErrorMessage(cancelMutation.error)} />
+      )}
+
+      {reconcileMutation.isError && (
+        <ErrorBanner message={getErrorMessage(reconcileMutation.error)} />
       )}
 
       <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row">
@@ -343,32 +365,47 @@ export default function AdminRegistrationsPage() {
                         </td>
 
                         <td className="px-5 py-5">
-                          {payment ? (
-                            <>
-                              <span
-                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${paymentStatusStyles[payment.status]}`}
-                              >
-                                {payment.status}
-                              </span>
-                              <p className="mt-2 whitespace-nowrap text-sm font-medium text-slate-800">
-                                {payment.currency}{" "}
-                                {Number(payment.amount).toLocaleString()}
-                              </p>
-                              <p
-                                className="mt-1 max-w-[190px] truncate text-xs text-slate-500"
-                                title={payment.reference}
-                              >
-                                {payment.reference}
-                              </p>
-                              {payment.paidAt && (
-                                <p className="mt-1 text-xs text-slate-400">
-                                  Paid{" "}
-                                  {new Date(
-                                    payment.paidAt,
-                                  ).toLocaleDateString()}
-                                </p>
-                              )}
-                            </>
+                          {registration.payments?.length ? (
+                            <div className="space-y-3">
+                              {registration.payments.map((attempt) => (
+                                <div
+                                  key={attempt.id}
+                                  className="rounded-lg border border-slate-100 p-3"
+                                >
+                                  <span
+                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${paymentStatusStyles[attempt.status]}`}
+                                  >
+                                    {attempt.status}
+                                  </span>
+                                  <p className="mt-2 whitespace-nowrap text-sm font-medium text-slate-800">
+                                    {attempt.currency}{" "}
+                                    {Number(attempt.amount).toLocaleString()}
+                                  </p>
+                                  <p
+                                    className="mt-1 max-w-[190px] truncate text-xs text-slate-500"
+                                    title={attempt.reference}
+                                  >
+                                    {attempt.reference}
+                                  </p>
+                                  {attempt.paidAt && (
+                                    <p className="mt-1 text-xs text-slate-400">
+                                      Paid{" "}
+                                      {new Date(attempt.paidAt).toLocaleDateString()}
+                                    </p>
+                                  )}
+                                  {attempt.status === "PENDING" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => reconcileMutation.mutate(attempt.reference)}
+                                      disabled={reconcileMutation.isPending}
+                                      className="mt-2 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                      Check with Paystack
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
                           ) : (
                             <span className="text-sm text-slate-400">
                               No payment record
