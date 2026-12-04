@@ -69,6 +69,11 @@ const WorkshopGuestAccessPage = lazy(() =>
     default: WorkshopGuestAccessPage,
   })),
 );
+const WorkshopPaymentConfirmationPage = lazy(() =>
+  import("./features/workshops/pages/WorkshopPaymentConfirmationPage").then(({ WorkshopPaymentConfirmationPage }) => ({
+    default: WorkshopPaymentConfirmationPage,
+  })),
+);
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const ResourceReaderPage = lazy(() => import("./pages/ResourceReaderPage"));
 const GalleryPage = lazy(() => import("./pages/GalleryPage"));
@@ -123,6 +128,7 @@ const routeDefinitions = [
       { path: "/payment/failed", element: <PaymentFailedPage /> },
       { path: "/workshops/book", element: <WorkshopBookingPage /> },
       { path: "/workshops/track-booking", element: <WorkshopBookingTrackerPage /> },
+      { path: "/workshops/confirmation/:reference/:token", element: <WorkshopPaymentConfirmationPage /> },
       { path: "/workshops/access/:reference/:token", element: <WorkshopGuestAccessPage /> },
       { path: "/souvenirs", element: <SouvenirCataloguePage /> },
       { path: "/souvenirs/enquire", element: <SouvenirEnquiryPage /> },
