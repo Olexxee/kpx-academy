@@ -1,5 +1,6 @@
 import { registrationApi } from "../../lib/registrationApi";
 import type { CreateWorkshopBookingPayload, GuestWorkshopBooking, WorkshopBookingResult, WorkshopOffering } from "./types";
+import type { VerifyPaymentResponse } from "../payment/payments.api";
 
 interface Envelope<T> {
   success: boolean;
@@ -71,7 +72,7 @@ export const verifyGuestWorkshopPayment = async (payload: {
   bookingReference: string;
   token: string;
   paymentReference: string;
-}) => (await registrationApi.post<Envelope<import("../../features/payment/payments.api").VerifyPaymentResponse>>(
+}) => (await registrationApi.post<Envelope<VerifyPaymentResponse>>(
   "/payments/workshops/verify",
   payload,
 )).data.data;
