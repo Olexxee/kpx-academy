@@ -107,7 +107,6 @@ const emptyForm = (): TrainingProgramFormValues => ({
   startDate: "",
   endDate: "",
   registrationDeadline: "",
-  capacity: null,
   active: true,
   featured: false,
   displayOrder: 0,
@@ -131,7 +130,6 @@ const toFormValues = (p: TrainingProgram): TrainingProgramFormValues => ({
   startDate: toDateInput(p.startDate),
   endDate: toDateInput(p.endDate),
   registrationDeadline: toDateInput(p.registrationDeadline),
-  capacity: p.capacity ?? null,
   active: p.active,
   featured: p.featured,
   displayOrder: p.displayOrder,
@@ -155,7 +153,6 @@ const toPayload = (v: TrainingProgramFormValues): CreateTrainingData => ({
   startDate: v.startDate || null,
   endDate: v.endDate || null,
   registrationDeadline: v.registrationDeadline || null,
-  capacity: v.capacity,
   active: v.active,
   featured: v.featured,
   displayOrder: v.displayOrder,
@@ -223,9 +220,6 @@ export default function TrainingForm({ program, onClose }: Props) {
 
     if (!Number.isFinite(form.price) || form.price <= 0) {
       next.price = "Price must be greater than zero";
-    }
-    if (form.capacity !== null && (!Number.isInteger(form.capacity) || form.capacity <= 0)) {
-      next.capacity = "Capacity must be a positive whole number";
     }
     if (!Number.isInteger(form.displayOrder)) {
       next.displayOrder = "Display order must be a whole number";
@@ -439,15 +433,6 @@ export default function TrainingForm({ program, onClose }: Props) {
                 value={form.location}
                 placeholder="e.g. Lagos, Nigeria"
                 onChange={(v) => setField("location", v)}
-              />
-              <NumberField
-                label="Capacity"
-                value={form.capacity}
-                onChange={(v) => setField("capacity", v)}
-                error={errors.capacity}
-                hint="Leave empty for unlimited."
-                min={1}
-                integer
               />
             </div>
 
