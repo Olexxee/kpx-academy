@@ -262,6 +262,8 @@ export default function RegistrationForm() {
     if (isSubmitting) return;
 
     setPaymentError("");
+    setPaymentRecoveryReference("");
+    setPaymentRecoveryMessage("");
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
