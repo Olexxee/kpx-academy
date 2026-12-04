@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw } from "lucide-react";
 import {
   getAdminRefundReviewCase,
+  listActiveRefundReviewAssignees,
   listAdminRefundReviewCases,
   updateAdminRefundReviewCase,
   type RefundReviewCaseRecord,
@@ -62,6 +63,12 @@ export default function AdminRefundReviewCasesPage() {
       page,
       limit: pageSize,
     }),
+  });
+
+  const assigneesQuery = useQuery({
+    queryKey: ["admin", "refund-review-assignees"],
+    queryFn: listActiveRefundReviewAssignees,
+    staleTime: 60_000,
   });
 
   const detailQuery = useQuery({
@@ -211,9 +218,23 @@ export default function AdminRefundReviewCasesPage() {
                     {availableStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
                   </select>
                 </label>
-                <label className="block text-xs font-semibold text-slate-600">Assigned admin ID
-                  <input value={assignedAdminId} onChange={(event) => setAssignedAdminId(event.target.value)} className={field} placeholder="Enter an active admin user ID" />
-                  <span className="mt-1 block font-normal text-slate-500">The backend verifies that the selected admin account is active. An assignee is required for IN REVIEW.</span>
+                <label className="block text-xs font-semibold text-slate-600">Assigned admin
+                  <select value={assignedAdminId} onChange={(event) => setAssignedAdminId(event.target.value)} className={field}>
+                    <option value="">Unassigned</option>
+                    {selected.assignedAdmin && !selected.assignedAdmin.active && (
+                      <option value={selected.assignedAdmin.id} disabled>
+                        {selected.assignedAdmin.name} · inactive (reassign)
+                      </option>
+                    )}
+                    {(assigneesQuery.data ?? []).map((admin) => (
+                      <option key={admin.id} value={admin.id}>{admin.name} · {admin.role.replaceAll("_", " ")}</option>
+                    ))}
+                  </select>
+                  {assigneesQuery.isError && <span className="mt-1 block font-normal text-red-600">Could not load active admins: {errorMessage(assigneesQuery.error)}</span>}
+                  <span className="mt-1 block font-normal text-slate-500">Only active admin accounts are available for new assignments. An assignee is required while a case is IN REVIEW.</span>
+                  {selected.assignedAdmin && !selected.assignedAdmin.active && (
+                    <span className="mt-1 block font-medium text-amber-700">The existing assignee is inactive. You may resolve or dismiss this case without changing that historical assignment, but must reassign it before keeping it in review.</span>
+                  )}
                 </label>
                 {["RESOLVED", "DISMISSED"].includes(nextStatus) && <label className="block text-xs font-semibold text-slate-600">Resolution note
                   <textarea rows={3} maxLength={5000} value={resolution} onChange={(event) => setResolution(event.target.value)} className={field} placeholder="Document the evidence checked and why this case can be closed." />
@@ -222,7 +243,7 @@ export default function AdminRefundReviewCasesPage() {
                   <textarea rows={2} maxLength={2000} value={reason} onChange={(event) => setReason(event.target.value)} className={field} placeholder="Required audit reason for this action." />
                 </label>
                 {actionError && <ErrorBanner message={actionError} />}
-                <button type="button" disabled={update.isPending || !reason.trim() || (["RESOLVED", "DISMISSED"].includes(nextStatus) && !resolution.trim()) || (nextStatus === "IN_REVIEW" && !assignedAdminId.trim())} onClick={() => update.mutate()} className="w-full rounded-xl bg-[#2A7F7F] px-4 py-3 text-sm font-semibold text-white hover:bg-[#236b6b] disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" disabled={update.isPending || !reason.trim() || (["RESOLVED", "DISMISSED"].includes(nextStatus) && !resolution.trim()) || (nextStatus === "IN_REVIEW" && (!assignedAdminId.trim() || (selected.assignedAdmin?.active === false && assignedAdminId === selected.assignedAdminId)))} onClick={() => update.mutate()} className="w-full rounded-xl bg-[#2A7F7F] px-4 py-3 text-sm font-semibold text-white hover:bg-[#236b6b] disabled:cursor-not-allowed disabled:opacity-50">
                   {update.isPending ? "Saving review…" : "Save review decision"}
                 </button>
               </div> : <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600"><p className="font-semibold">This case is closed and immutable.</p><p className="mt-1">{selected.resolution ?? "No resolution note recorded."}</p><p className="mt-2 text-xs text-slate-500">Resolved by {selected.resolvedByAdmin?.name ?? "admin"} · {formatDate(selected.resolvedAt)}</p></div>}
