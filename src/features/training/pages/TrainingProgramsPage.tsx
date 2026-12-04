@@ -6,7 +6,6 @@ import { getCloudinaryImageSrcSet, getCloudinaryImageUrl } from "../../../lib/cl
 import { PublicPageHero } from "../../../components/ui/PublicPageHero";
 import { siteImages } from "../../../config/siteImages";
 import { useTrainingPrograms } from "../hooks/useTrainingPrograms";
-import { useTrainingMedia } from "../hooks/useTrainingMedia";
 import { formatPrice } from "../utils/format";
 import { getPrimaryImage } from "../utils/media";
 import type { DeliveryMode, TrainingProgram } from "../types";
@@ -165,8 +164,9 @@ export const TrainingProgramsPage = () => {
 };
 
 function ProgrammeCard({ program }: { program: TrainingProgram }) {
-  const { data: media } = useTrainingMedia(program.id);
-  const image = getPrimaryImage(media ?? program.media);
+  // The public programme list already includes ordered media; avoid one extra
+  // media API request per card on the catalogue page.
+  const image = getPrimaryImage(program.media);
 
   const deliveryLabel =
     program.deliveryMode === "PHYSICAL" ? "In-person" :
