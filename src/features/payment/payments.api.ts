@@ -90,7 +90,7 @@ export interface VerifyGuardianAuthorizationData {
 
 export interface VerifyPaymentResponse {
   reference: string;
-  status: "PENDING" | "SUCCESS" | "FAILED" | "ABANDONED" | "REVERSED";
+  status: "PENDING" | "SUCCESS" | "PARTIALLY_REFUNDED" | "REFUNDED" | "FAILED" | "ABANDONED" | "REVERSED";
   registrationStatus?: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | null;
   registrationNeedsReview?: boolean;
   souvenirOrderStatus?: string | null;
