@@ -14,6 +14,7 @@ import {
   setAdminWorkshopOfferingActive,
   setAdminWorkshopTierActive,
   updateAdminWorkshopBooking,
+  verifyAdminCommercePayment,
   updateAdminWorkshopOffering,
   updateAdminWorkshopTier,
   type AdminWorkshopBooking,
@@ -146,6 +147,11 @@ export default function AdminCreativeWorkspacePage() {
     mutationFn: ({ id, active }: { id: string; active: boolean }) => setAdminWorkshopTierActive(id, active),
     onSuccess: invalidateAll,
   });
+  const paymentVerificationMutation = useMutation({
+    mutationFn: verifyAdminCommercePayment,
+    onSuccess: invalidateAll,
+  });
+
   const bookingMutation = useMutation({
     mutationFn: ({ id, status, eventDate, customerMessage, proposalPrice, proposalDetails, proposalExpiresAt, adminNotes }: {
       id: string; status: WorkshopBookingStatus; eventDate?: string;
@@ -166,7 +172,7 @@ export default function AdminCreativeWorkspacePage() {
   const activeCount = offerings.filter((item) => item.active).length;
   const bookingTotal = bookingData?.pagination.total ?? 0;
   const bookingPages = Math.max(1, Math.ceil(bookingTotal / (bookingData?.pagination.limit ?? 10)));
-  const error = [offeringsQuery.error, bookingsQuery.error, saveOfferingMutation.error, offeringStatusMutation.error, createTierMutation.error, editTierMutation.error, tierStatusMutation.error, bookingMutation.error].find(Boolean);
+  const error = [offeringsQuery.error, bookingsQuery.error, saveOfferingMutation.error, offeringStatusMutation.error, createTierMutation.error, editTierMutation.error, tierStatusMutation.error, bookingMutation.error, paymentVerificationMutation.error].find(Boolean);
   const currentError = error ? errorMessage(error) : null;
 
   const startEditOffering = (item: AdminWorkshopOffering) => {
@@ -321,6 +327,8 @@ export default function AdminCreativeWorkspacePage() {
                     adminNotes: bookingNotes[booking.id] ?? booking.adminNotes ?? "",
                   })}
                   saving={bookingMutation.isPending}
+                  onVerifyPayment={(reference) => paymentVerificationMutation.mutate(reference)}
+                  verifyingReference={paymentVerificationMutation.isPending ? paymentVerificationMutation.variables : null}
                 />;
               })}
               <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"><span className="text-slate-500">Page {bookingPage} of {bookingPages} · {bookingTotal} requests</span><div className="flex gap-2"><button disabled={bookingPage <= 1} onClick={() => setBookingPage((p) => p - 1)} className="rounded-lg border border-slate-200 p-2 disabled:opacity-40"><ChevronLeft size={16} /></button><button disabled={bookingPage >= bookingPages} onClick={() => setBookingPage((p) => p + 1)} className="rounded-lg border border-slate-200 p-2 disabled:opacity-40"><ChevronRight size={16} /></button></div></div>
@@ -332,13 +340,13 @@ export default function AdminCreativeWorkspacePage() {
   );
 }
 
-function BookingCard({ booking, expanded, onToggle, status, notes, eventDate, customerMessage, proposalPrice, proposalDetails, proposalExpiresAt, onStatusChange, onNotesChange, onEventDateChange, onCustomerMessageChange, onProposalPriceChange, onProposalDetailsChange, onProposalExpiryChange, onSave, saving }: {
+function BookingCard({ booking, expanded, onToggle, status, notes, eventDate, customerMessage, proposalPrice, proposalDetails, proposalExpiresAt, onStatusChange, onNotesChange, onEventDateChange, onCustomerMessageChange, onProposalPriceChange, onProposalDetailsChange, onProposalExpiryChange, onSave, saving, onVerifyPayment, verifyingReference }: {
   booking: AdminWorkshopBooking; expanded: boolean; onToggle: () => void; status: string; notes: string;
   eventDate: string; customerMessage: string; proposalPrice: string; proposalDetails: string; proposalExpiresAt: string;
   onStatusChange: (value: string) => void; onNotesChange: (value: string) => void;
   onEventDateChange: (value: string) => void; onCustomerMessageChange: (value: string) => void;
   onProposalPriceChange: (value: string) => void; onProposalDetailsChange: (value: string) => void; onProposalExpiryChange: (value: string) => void;
-  onSave: () => void; saving: boolean;
+  onSave: () => void; saving: boolean; onVerifyPayment: (reference: string) => void; verifyingReference: string | null;
 }) {
   return <article className="rounded-2xl border border-slate-200 bg-white p-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -346,7 +354,7 @@ function BookingCard({ booking, expanded, onToggle, status, notes, eventDate, cu
       <button onClick={onToggle} className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">{expanded ? "Hide details" : "Review request"}</button>
     </div>
     {expanded && <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 md:grid-cols-2">
-      <div className="space-y-3 text-sm"><Info label="Requested event date" value={new Date(booking.eventDate).toLocaleString()} /><Info label="Venue" value={booking.venueMode.replaceAll("_", " ")} /><Info label="Venue address" value={booking.venueAddress || "Not provided"} /><Info label="City" value={booking.city || "Not provided"} /><Info label="Custom workshop request" value={booking.customWorkshopDescription || "—"} /><Info label="Customer notes" value={booking.customerNotes || "—"} />{booking.proposalPrice != null && <><Info label="Proposed final price" value={money(booking.proposalPrice, booking.currency)} /><Info label="Proposal details" value={booking.proposalDetails || "—"} /><Info label="Proposal expiry" value={booking.proposalExpiresAt ? new Date(booking.proposalExpiresAt).toLocaleString() : "—"} /></>}</div>
+      <div className="space-y-3 text-sm"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Payment attempts</p>{booking.payments?.length ? <div className="mt-2 space-y-2">{booking.payments.map((payment) => <div key={payment.id} className="rounded-lg border border-slate-200 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold text-slate-800">{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amount, payment.currency)}</span></div><p className="mt-1 break-all text-xs text-slate-500">{payment.reference}</p><p className="mt-1 text-xs text-slate-500">{new Date(payment.createdAt).toLocaleString()}{payment.paidAt ? ` · Paid ${new Date(payment.paidAt).toLocaleString()}` : ""}</p>{["PENDING", "FAILED", "ABANDONED"].includes(payment.status) && <button type="button" disabled={verifyingReference === payment.reference} onClick={() => onVerifyPayment(payment.reference)} className="mt-2 rounded-lg border border-[#8B1E5A] px-3 py-1.5 text-xs font-semibold text-[#8B1E5A] disabled:opacity-50">{verifyingReference === payment.reference ? "Checking…" : "Verify with Paystack"}</button>}</div>)}</div> : <p className="mt-1 text-slate-500">No payment attempts recorded.</p>}</div><Info label="Requested event date" value={new Date(booking.eventDate).toLocaleString()} /><Info label="Venue" value={booking.venueMode.replaceAll("_", " ")} /><Info label="Venue address" value={booking.venueAddress || "Not provided"} /><Info label="City" value={booking.city || "Not provided"} /><Info label="Custom workshop request" value={booking.customWorkshopDescription || "—"} /><Info label="Customer notes" value={booking.customerNotes || "—"} />{booking.proposalPrice != null && <><Info label="Proposed final price" value={money(booking.proposalPrice, booking.currency)} /><Info label="Proposal details" value={booking.proposalDetails || "—"} /><Info label="Proposal expiry" value={booking.proposalExpiresAt ? new Date(booking.proposalExpiresAt).toLocaleString() : "—"} /></>}</div>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSave(); }}>
         <Field label="Workflow status"><select value={status} onChange={(e) => onStatusChange(e.target.value)} className={inputClass}>{getAllowedWorkshopBookingStatuses(booking.status).map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select></Field>
         {status === "PROPOSAL_SENT" && booking.status !== "PROPOSAL_SENT" && <>
