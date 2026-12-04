@@ -2,6 +2,12 @@ import { registrationApi } from "../../lib/registrationApi";
 
 export type RefundReviewCaseStatus = "OPEN" | "IN_REVIEW" | "RESOLVED" | "DISMISSED";
 
+export interface RefundReviewAdminAssignee {
+  id: string;
+  name: string;
+  role: "ADMIN" | "SUPER_ADMIN";
+}
+
 export interface RefundReviewCasePayment {
   id: string;
   reference: string;
@@ -71,7 +77,7 @@ export interface RefundReviewCaseRecord {
   payment?: RefundReviewCasePayment | null;
   refund?: RefundReviewCaseRefund | null;
   sourceWebhookEvent?: RefundReviewCaseWebhook | null;
-  assignedAdmin?: { id: string; name: string; email: string; role: string } | null;
+  assignedAdmin?: { id: string; name: string; email: string; role: string; active: boolean } | null;
   resolvedByAdmin?: { id: string; name: string; email: string; role: string } | null;
   events?: RefundReviewCaseEvent[];
 }
@@ -136,6 +142,14 @@ export const updateAdminRefundReviewCase = async (
   const response = await registrationApi.patch<Envelope<RefundReviewCaseRecord>>(
     `/refund-review-cases/admin/${encodeURIComponent(id)}`,
     data,
+  );
+  return response.data.data;
+};
+
+
+export const listActiveRefundReviewAssignees = async (): Promise<RefundReviewAdminAssignee[]> => {
+  const response = await registrationApi.get<Envelope<RefundReviewAdminAssignee[]>>(
+    "/refund-review-cases/admin/assignees",
   );
   return response.data.data;
 };
