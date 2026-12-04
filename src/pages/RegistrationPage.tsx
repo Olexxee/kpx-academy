@@ -5,6 +5,7 @@ import {
   getRegistrationLegalDocuments,
   initializePayment,
   verifyGuardianAuthorization,
+  verifyPayment,
   type RegistrationLegalDocumentsResponse,
   type InitializePaymentData,
   type RegistrationAgeBand,
@@ -82,6 +83,9 @@ export default function RegistrationForm() {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [paymentError, setPaymentError] = useState("");
+  const [paymentRecoveryReference, setPaymentRecoveryReference] = useState("");
+  const [paymentRecoveryMessage, setPaymentRecoveryMessage] = useState("");
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
   const [guardianError, setGuardianError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingGuardian, setIsVerifyingGuardian] = useState(false);
@@ -140,6 +144,8 @@ export default function RegistrationForm() {
         : {}),
     }));
     setPaymentError("");
+    setPaymentRecoveryReference("");
+    setPaymentRecoveryMessage("");
     setErrors((current) => ({ ...current, [name]: "" }));
   };
 
@@ -227,6 +233,30 @@ export default function RegistrationForm() {
     return nextErrors;
   };
 
+  const handleCheckPreviousPayment = async () => {
+    if (!paymentRecoveryReference || isCheckingPayment) return;
+    setIsCheckingPayment(true);
+    setPaymentRecoveryMessage("");
+    try {
+      const result = await verifyPayment(paymentRecoveryReference);
+      if (result.status === "SUCCESS" && result.registrationStatus === "PAID") {
+        setPaymentRecoveryMessage("Paystack confirms payment and the registration is paid. Check the student email for the Telegram access instructions.");
+      } else if (result.registrationNeedsReview || ["CANCELLED", "EXPIRED"].includes(result.registrationStatus ?? "")) {
+        setPaymentRecoveryMessage("Paystack confirms a payment outcome, but this registration is closed and requires Academy review. Do not make another payment.");
+      } else if (result.status === "PENDING") {
+        setPaymentRecoveryMessage("Paystack still reports this transaction as pending. Do not start another payment. Contact KPX Academy if the status does not resolve.");
+      } else if (["FAILED", "ABANDONED"].includes(result.status)) {
+        setPaymentRecoveryMessage("Paystack reports that this attempt did not succeed. You can return to the registration form and submit again to start a new checkout.");
+      } else {
+        setPaymentRecoveryMessage(`The payment status is ${result.status}. Do not make another payment until KPX Academy has reviewed the transaction.`);
+      }
+    } catch (error: unknown) {
+      setPaymentRecoveryMessage(getErrorMessage(error));
+    } finally {
+      setIsCheckingPayment(false);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
@@ -259,7 +289,13 @@ export default function RegistrationForm() {
       const payment = await initializePayment(checkoutData);
       await handlePaymentResponse(payment, checkoutData);
     } catch (error: unknown) {
-      setPaymentError(getErrorMessage(error));
+      const message = getErrorMessage(error);
+      setPaymentError(message);
+      const reference = message.match(/(KPX-TRN-[A-Z0-9-]+)/i)?.[1];
+      if (reference) {
+        setPaymentRecoveryReference(reference);
+        setPaymentRecoveryMessage("");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -641,6 +677,24 @@ export default function RegistrationForm() {
                   </p>
                 ) : null}
                 {paymentError && <div role="alert" className="rounded-control border border-error/20 bg-error/5 p-4 text-sm text-error">{paymentError}</div>}
+                {paymentRecoveryReference && (
+                  <div className="space-y-3 rounded-control border border-border bg-background p-4">
+                    <div>
+                      <p className="text-sm font-semibold text-primary">Previous payment recovery</p>
+                      <p className="mt-1 break-all text-xs text-text-muted">Reference: {paymentRecoveryReference}</p>
+                      <p className="mt-2 text-sm leading-6 text-text-muted">Check this exact Paystack reference before attempting another checkout. A new payment must not be started while the previous transaction is unresolved.</p>
+                    </div>
+                    {paymentRecoveryMessage && <p role="status" className="text-sm leading-6 text-primary">{paymentRecoveryMessage}</p>}
+                    <button
+                      type="button"
+                      onClick={() => void handleCheckPreviousPayment()}
+                      disabled={isCheckingPayment}
+                      className="w-full rounded-control border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isCheckingPayment ? "Checking with Paystack..." : "Check previous payment"}
+                    </button>
+                  </div>
+                )}
 
                 <button
                   type="submit"
