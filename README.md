@@ -605,8 +605,17 @@ The public calculator experience lives at **/calculators/resin** and contains tw
 
 ## Privacy and child-protection registration
 
-The registration age declaration, adult legal acceptance and guardian authorization interface are documented in [Phase 03 — Registration and guardian verification UI](docs/privacy-governance/phase-03-registration-flow.md). The frontend CI passes; its draft PR depends on backend legal-document and guardian-enforcement PRs. No changes are deployed.
+The registration age declaration, adult legal acceptance and guardian authorization interface are implemented and merged. See [Phase 03 — Registration and guardian verification UI](docs/privacy-governance/phase-03-registration-flow.md). The frontend and backend governance work is deployed; production migrations were applied and verified. This does not mean legal documents are approved or published: those still require review and publication before they can be relied on for launch.
 
 The public legal pages and admin legal-document editor are included in the registration governance work. They display published documents only; working legal drafts remain private in the backend repository until reviewed and published.
 
 The privacy request intake form and admin case-management screen are documented in [Phase 05 — Privacy request workflow](docs/privacy-governance/phase-05-privacy-requests.md). Identity verification and fulfilment remain controlled admin actions; the UI does not automatically export or erase data.
+
+
+## Security and regression-test status (2026-12-04)
+
+The current frontend `npm test` script runs only the resin and lip-care calculator unit tests. It does **not** yet provide automated regression coverage for the core Academy journeys: student registration and guardian declarations, payment initialization/verification, workshop booking/payment confirmation, souvenir checkout/payment, admin refund review/assignment, or admin authentication and protected routes. A successful build or CI run must not be interpreted as proof that these user journeys are covered.
+
+The admin workshop and souvenir payment-verification controls are implemented and merged. They expose per-payment-reference server-side Paystack verification; the UI does not let an administrator manually mark an order paid or a booking confirmed. Refund-review case management and active-admin assignment selection are also implemented. These workflows still require authenticated end-to-end verification against existing records; do not create production test payments or refunds to test them.
+
+The backend authentication review identified follow-up work: refresh-token rotation is not implemented; access tokens are not checked against live session revocation on every protected request; and explicit CSRF protection/Origin enforcement for credentialed cookie requests has not yet been demonstrated. See the backend README Authentication security-review note. These are audit findings, not fixes claimed by this documentation update.
