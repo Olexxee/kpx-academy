@@ -3,8 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, Clock3, CreditCard, ShieldCheck } from "lucide-react";
 import { Container } from "../../../components/ui/Container";
-import { getGuestWorkshopBooking } from "../api";
-import { verifyPayment } from "../../payment/payments.api";
+import { getGuestWorkshopBooking, verifyGuestWorkshopPayment } from "../api";
 
 const money = (amount: number | string | null, currency = "NGN") => {
   if (amount == null) return "To be confirmed";
@@ -32,7 +31,7 @@ export const WorkshopPaymentConfirmationPage = () => {
 
   const paymentQuery = useQuery({
     queryKey: ["payments", "verify", paymentReference],
-    queryFn: () => verifyPayment(paymentReference as string),
+    queryFn: () => verifyGuestWorkshopPayment({ bookingReference: reference, token, paymentReference: paymentReference as string }),
     enabled: Boolean(paymentReference),
     retry: false,
     refetchOnWindowFocus: false,
