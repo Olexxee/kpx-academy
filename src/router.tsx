@@ -99,6 +99,7 @@ const AdminOrganizationPage = lazy(() => import("./pages/admin/AdminOrganization
 const AdminFaqPage = lazy(() => import("./pages/admin/AdminFaqPage"));
 const AdminLegalDocumentsPage = lazy(() => import("./pages/admin/AdminLegalDocumentsPage"));
 const AdminPrivacyRequestsPage = lazy(() => import("./pages/admin/AdminPrivacyRequestsPage"));
+const AdminRefundReviewCasesPage = lazy(() => import("./pages/admin/AdminRefundReviewCasesPage"));
 
 const routeDefinitions = [
   {
@@ -157,6 +158,7 @@ const routeDefinitions = [
           { path: "/admin/faq", element: <AdminFaqPage /> },
           { path: "/admin/legal-documents", element: <AdminLegalDocumentsPage /> },
           { path: "/admin/privacy-requests", element: <AdminPrivacyRequestsPage /> },
+          { path: "/admin/refund-review-cases", element: <AdminRefundReviewCasesPage /> },
           { path: "/admin/gallery", element: <AdminSiteContentPage mode="gallery" /> },
           { path: "/admin/resources", element: <AdminSiteContentPage mode="resources" /> },
           { path: "/admin/souvenirs", element: <AdminSouvenirsPage /> },
