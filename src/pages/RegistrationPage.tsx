@@ -146,7 +146,19 @@ export default function RegistrationForm() {
     setPaymentError("");
     setPaymentRecoveryReference("");
     setPaymentRecoveryMessage("");
-    setErrors((current) => ({ ...current, [name]: "" }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[name as keyof FormErrors];
+
+      // Switching to an adult age band removes guardian fields from the form.
+      // Their previous validation errors must be removed as well.
+      if (name === "ageBand" && value === "AGE_18_PLUS") {
+        delete next.guardianName;
+        delete next.guardianEmail;
+      }
+
+      return next;
+    });
   };
 
   const buildCheckoutData = (): InitializePaymentData => ({
@@ -488,9 +500,9 @@ export default function RegistrationForm() {
               </form>
             ) : (
               <form aria-labelledby="registration-form-title" aria-busy={isSubmitting} onSubmit={handleSubmit} noValidate className="mt-9 space-y-6">
-                {Object.keys(errors).length > 0 && (
+                {Object.values(errors).filter(Boolean).length > 0 && (
                   <div role="alert" className="rounded-control border border-error/20 bg-error/5 p-4 text-sm text-error">
-                    Please correct the {Object.keys(errors).length} highlighted {Object.keys(errors).length === 1 ? "field" : "fields"} before continuing.
+                    Please correct the {Object.values(errors).filter(Boolean).length} highlighted {Object.values(errors).filter(Boolean).length === 1 ? "field" : "fields"} before continuing.
                   </div>
                 )}
 
