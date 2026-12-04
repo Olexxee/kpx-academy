@@ -24,7 +24,6 @@ export interface TrainingProgram {
   endDate?: string | null;
   registrationDeadline?: string | null;
 
-  capacity?: number | null;
 
   featured: boolean;
   active: boolean;

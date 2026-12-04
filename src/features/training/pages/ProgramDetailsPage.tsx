@@ -300,12 +300,6 @@ export const ProgramDetailsPage = () => {
                   {program.location && (
                     <InfoItem label="Location" value={program.location} />
                   )}
-                  {typeof program.capacity === "number" && (
-                    <InfoItem
-                      label="Programme capacity"
-                      value={String(program.capacity)}
-                    />
-                  )}
                 </div>
 
                 {isRegistrationOpen ? (

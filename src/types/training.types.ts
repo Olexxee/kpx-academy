@@ -19,7 +19,6 @@ export interface TrainingProgram {
   endDate?: string | null;
   registrationDeadline?: string | null;
 
-  capacity?: number | null;
 
   featured: boolean;
   active: boolean;
@@ -54,8 +53,6 @@ export interface TrainingProgramFormValues {
   startDate: string;
   endDate: string;
   registrationDeadline: string;
-
-  capacity: number | null;
 
   active: boolean;
   featured: boolean;
