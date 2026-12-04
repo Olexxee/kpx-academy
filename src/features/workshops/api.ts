@@ -66,3 +66,12 @@ export const requestGuestWorkshopAccessCode = async (reference: string): Promise
   (await registrationApi.post<Envelope<WorkshopGuestAccessChallenge>>("/workshops/bookings/track/request", { reference: reference.trim().toUpperCase() })).data.data;
 export const verifyGuestWorkshopAccessCode = async (payload: { reference: string; challengeToken: string; code: string }): Promise<WorkshopGuestAccessSession> =>
   (await registrationApi.post<Envelope<WorkshopGuestAccessSession>>("/workshops/bookings/track/verify", { ...payload, reference: payload.reference.trim().toUpperCase() })).data.data;
+
+export const verifyGuestWorkshopPayment = async (payload: {
+  bookingReference: string;
+  token: string;
+  paymentReference: string;
+}) => (await registrationApi.post<Envelope<import("../../features/payment/payments.api").VerifyPaymentResponse>>(
+  "/payments/workshops/verify",
+  payload,
+)).data.data;
