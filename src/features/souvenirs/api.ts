@@ -118,6 +118,11 @@ export const restoreAdminSouvenirProduct = async (productId: string) =>
     `/souvenirs/admin/products/${encodeURIComponent(productId)}/restore`, {},
   )).data.data;
 
+export const verifyAdminCommercePayment = async (reference: string) => {
+  const path = "/payments/admin/verify/" + encodeURIComponent(reference);
+  return (await registrationApi.post<Envelope<{ reference: string; status: string; souvenirOrderStatus?: string | null }>>(path, {})).data.data;
+};
+
 export const verifySouvenirPayment = async (reference: string) => {
   const path = "/payments/verify/" + encodeURIComponent(reference);
   return (await registrationApi.get<Envelope<{ status: string; souvenirOrderStatus?: string | null }>>(path)).data.data;
@@ -175,6 +180,7 @@ export interface AdminSouvenirOrder {
   updatedAt: string;
   colorSelections: Array<{ nameSnapshot: string; colorHexSnapshot: string }>;
   product?: { id: string; name: string; slug: string } | null;
+  payments?: Array<{ id: string; reference: string; amount: number | string; currency: string; status: string; paidAt?: string | null; createdAt: string }>;
 }
 
 export interface AdminSouvenirOrderPage {
