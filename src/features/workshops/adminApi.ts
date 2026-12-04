@@ -68,6 +68,7 @@ export interface AdminWorkshopBooking {
   createdAt: string;
   offering?: { title: string; slug: string };
   participantTier?: { label: string; participantCount: number; price: number | string; currency: string };
+  payments?: Array<{ id: string; reference: string; amount: number | string; currency: string; status: string; paidAt?: string | null; createdAt: string }>;
 }
 
 interface Envelope<T> {
@@ -106,6 +107,14 @@ export const getAdminWorkshopBookings = async (params: { page: number; limit: nu
   const response = await registrationApi.get<Envelope<{ items: AdminWorkshopBooking[]; pagination: { page: number; limit: number; total: number } }>>(
     "/workshops/admin/bookings",
     { params },
+  );
+  return response.data.data;
+};
+
+export const verifyAdminCommercePayment = async (reference: string) => {
+  const response = await registrationApi.post<Envelope<{ reference: string; status: string; workshopBookingStatus?: string | null; souvenirOrderStatus?: string | null }>>(
+    `/payments/admin/verify/${encodeURIComponent(reference)}`,
+    {},
   );
   return response.data.data;
 };
