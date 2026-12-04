@@ -16,6 +16,8 @@ type RegistrationStatus = "PENDING" | "PAID" | "CANCELLED" | "EXPIRED";
 type PaymentStatus =
   | "PENDING"
   | "SUCCESS"
+  | "PARTIALLY_REFUNDED"
+  | "REFUNDED"
   | "FAILED"
   | "ABANDONED"
   | "REVERSED";
@@ -77,9 +79,11 @@ const registrationStatusStyles: Record<RegistrationStatus, string> = {
 const paymentStatusStyles: Record<PaymentStatus, string> = {
   PENDING: "bg-amber-50 text-amber-700",
   SUCCESS: "bg-emerald-50 text-emerald-700",
+  PARTIALLY_REFUNDED: "bg-orange-50 text-orange-700",
+  REFUNDED: "bg-rose-50 text-rose-700",
   FAILED: "bg-red-50 text-red-700",
   ABANDONED: "bg-slate-100 text-slate-600",
-  REVERSED: "bg-orange-50 text-orange-700",
+  REVERSED: "bg-slate-100 text-slate-700",
 };
 
 const getErrorMessage = (error: unknown) => {
@@ -170,9 +174,13 @@ export default function AdminRegistrationsPage() {
         ? result.registrationNeedsReview
           ? "Paystack confirms this payment as SUCCESS, but the registration remains closed and requires academy review. Do not ask the student to pay again."
           : "Paystack confirms this payment as SUCCESS. The registration settlement has been updated."
-        : result.status === "PENDING"
-          ? "Paystack still reports this transaction as PENDING. Do not create another payment attempt."
-          : `Paystack reports this transaction as ${result.status}. The provider result has been recorded; review the registration before taking further action.`;
+        : ["PARTIALLY_REFUNDED", "REFUNDED"].includes(result.status)
+          ? `Paystack confirms this payment is ${result.status.replaceAll("_", " ")}. Do not reopen enrolment or request another payment. Review the linked refund case before deciding any downstream action.`
+          : result.status === "REVERSED"
+            ? "Paystack reports this transaction as REVERSED. Do not automatically reopen enrolment or reset workshop/souvenir fulfilment. Review the provider event and the linked operational records."
+            : result.status === "PENDING"
+              ? "Paystack still reports this transaction as PENDING. Do not create another payment attempt."
+              : `Paystack reports this transaction as ${result.status}. The provider result has been recorded; review the registration before taking further action.`;
       window.alert(message);
       await queryClient.invalidateQueries({
         queryKey: ["admin", "registrations"],
