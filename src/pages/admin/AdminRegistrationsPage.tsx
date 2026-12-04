@@ -176,9 +176,11 @@ export default function AdminRegistrationsPage() {
           : "Paystack confirms this payment as SUCCESS. The registration settlement has been updated."
         : ["PARTIALLY_REFUNDED", "REFUNDED"].includes(result.status)
           ? `Paystack confirms this payment is ${result.status.replaceAll("_", " ")}. Do not reopen enrolment or request another payment. Review the linked refund case before deciding any downstream action.`
-          : result.status === "PENDING"
-            ? "Paystack still reports this transaction as PENDING. Do not create another payment attempt."
-            : `Paystack reports this transaction as ${result.status}. The provider result has been recorded; review the registration before taking further action.`;
+          : result.status === "REVERSED"
+            ? "Paystack reports this transaction as REVERSED. Do not automatically reopen enrolment or reset workshop/souvenir fulfilment. Review the provider event and the linked operational records."
+            : result.status === "PENDING"
+              ? "Paystack still reports this transaction as PENDING. Do not create another payment attempt."
+              : `Paystack reports this transaction as ${result.status}. The provider result has been recorded; review the registration before taking further action.`;
       window.alert(message);
       await queryClient.invalidateQueries({
         queryKey: ["admin", "registrations"],
