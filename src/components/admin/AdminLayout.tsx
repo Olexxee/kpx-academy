@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Award, BookOpen, ClipboardList, FileText, GraduationCap, Images, LayoutDashboard, LogOut, MessageSquareQuote, PanelsTopLeft, Package, UserRound, Image, Menu, X, Building2, CircleHelp, ShieldCheck } from "lucide-react";
+import { Award, BookOpen, ClipboardCheck, ClipboardList, FileText, GraduationCap, Images, LayoutDashboard, LogOut, MessageSquareQuote, PanelsTopLeft, Package, UserRound, Image, Menu, X, Building2, CircleHelp, ShieldCheck } from "lucide-react";
 import { useLogout } from "../../features/auth/auth.mutations";
 import { useAuthStore } from "../../features/auth/auth.store";
 
@@ -8,6 +8,7 @@ const links = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/training", label: "Training programs", icon: GraduationCap },
   { to: "/admin/registrations", label: "Registrations", icon: ClipboardList },
+  { to: "/admin/refund-review-cases", label: "Refund review", icon: ClipboardCheck },
   { to: "/admin/creative-workspace", label: "Creative workspace", icon: BookOpen },
   { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { to: "/admin/certificates", label: "Certificates", icon: Award },
