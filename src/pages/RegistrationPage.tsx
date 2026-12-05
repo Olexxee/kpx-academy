@@ -431,6 +431,9 @@ export default function RegistrationForm() {
                     <details key={document.id} className="border-b border-border pb-3 last:border-0">
                       <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                      <Link to={document.documentType === "PRIVACY_NOTICE" ? "/privacy" : document.documentType === "STUDENT_TERMS" ? "/terms" : "/guardian-authorization"} className="mt-3 inline-flex text-sm font-semibold text-secondary underline underline-offset-4">
+                        Open current published document
+                      </Link>
                     </details>
                   ))}
                 </div>
@@ -671,6 +674,9 @@ export default function RegistrationForm() {
                         <details key={document.id} className="rounded-control border border-border bg-surface p-4">
                           <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
                           <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                          <Link to={type === "PRIVACY_NOTICE" ? "/privacy" : "/terms"} className="mt-3 inline-flex text-sm font-semibold text-secondary underline underline-offset-4">
+                            Open current published document
+                          </Link>
                         </details>
                       ) : (
                         <p key={type} className="text-sm text-error">The current {type.replaceAll("_", " ").toLowerCase()} is not published.</p>
