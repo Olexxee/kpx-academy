@@ -213,15 +213,23 @@ export default function AdminLegalDocumentsPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Required for every student</p>
-            {missingRequired.length === 0
-              ? <p className="mt-2 text-sm font-semibold text-emerald-700">Privacy Notice and Student Terms are published.</p>
-              : <p className="mt-2 text-sm font-semibold text-red-700">Blocking: {missingRequired.join(", ")}</p>}
+            {registrationReadiness.isLoading
+              ? <p className="mt-2 text-sm text-slate-500">Checking current published versions…</p>
+              : !registrationReadiness.data
+                ? <p className="mt-2 text-sm font-semibold text-red-700">Unable to verify readiness. Treat registration as blocked until the API responds.</p>
+                : missingRequired.length === 0
+                  ? <p className="mt-2 text-sm font-semibold text-emerald-700">Privacy Notice and Student Terms are published.</p>
+                  : <p className="mt-2 text-sm font-semibold text-red-700">Blocking: {missingRequired.join(", ")}</p>}
           </div>
           <div className="rounded-xl border border-slate-200 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Required for under-18 students</p>
-            {missingConditional.length === 0
-              ? <p className="mt-2 text-sm font-semibold text-emerald-700">Guardian Authorization is published.</p>
-              : <p className="mt-2 text-sm font-semibold text-amber-800">Minor-registration blocker: {missingConditional.join(", ")}</p>}
+            {registrationReadiness.isLoading
+              ? <p className="mt-2 text-sm text-slate-500">Checking current published versions…</p>
+              : !registrationReadiness.data
+                ? <p className="mt-2 text-sm font-semibold text-red-700">Unable to verify readiness. Treat minor registration as blocked.</p>
+                : missingConditional.length === 0
+                  ? <p className="mt-2 text-sm font-semibold text-emerald-700">Guardian Authorization is published.</p>
+                  : <p className="mt-2 text-sm font-semibold text-amber-800">Minor-registration blocker: {missingConditional.join(", ")}</p>}
           </div>
         </div>
       </section>
