@@ -257,11 +257,11 @@ export default function AdminLegalDocumentsPage() {
           </label>
           <label className="block text-sm font-semibold text-slate-700 md:col-span-2">Document content
             <textarea required minLength={100} maxLength={200000} rows={16} value={form.content} onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))} className={inputClass} placeholder="Enter the complete reviewed legal document text." />
-            <span className="mt-1 block text-xs font-normal text-slate-500">{form.content.length.toLocaleString()} / 200,000 characters. Unresolved placeholders block submission.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">{form.content.length.toLocaleString()} / 200,000 characters. Required registration documents must include complete sections, a Version line matching the registry version, and an Effective date matching this field. Unresolved placeholders block submission.</span>
           </label>
-          <label className="block text-sm font-semibold text-slate-700 md:col-span-2">Effective date (optional)
+          <label className="block text-sm font-semibold text-slate-700 md:col-span-2">Effective date (required before review for registration documents)
             <input type="datetime-local" value={form.effectiveAt} onChange={(event) => setForm((current) => ({ ...current, effectiveAt: event.target.value }))} className={inputClass} />
-            <span className="mt-1 block text-xs font-normal text-slate-500">If omitted, the document becomes effective when published. Future effective dates are supported.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">Drafts may be saved without a date, but Privacy Notice, Student Terms and Guardian Authorization cannot be submitted for review until this date is set and the document's Effective date line matches it.</span>
           </label>
         </div>
         {save.isError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage(save.error, "Could not save this legal document.")}</p>}
@@ -297,7 +297,13 @@ export default function AdminLegalDocumentsPage() {
                 {document.status === "DRAFT" && (
                   <>
                     <button type="button" onClick={() => startEdit(document)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Edit draft</button>
-                    <button type="button" disabled={submitForReview.isPending} onClick={() => submitForReview.mutate(document.id)} className="rounded-lg bg-[#2A7F7F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#236b6b] disabled:opacity-60">Submit for review</button>
+                    <button type="button" disabled={submitForReview.isPending} onClick={() => {
+                      if (["PRIVACY_NOTICE", "STUDENT_TERMS", "GUARDIAN_AUTHORIZATION"].includes(document.documentType) && !document.effectiveAt) {
+                        setNotice("Set an effective date before submitting this registration document for review.");
+                        return;
+                      }
+                      submitForReview.mutate(document.id);
+                    }} className="rounded-lg bg-[#2A7F7F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#236b6b] disabled:opacity-60">Submit for review</button>
                   </>
                 )}
                 {document.status === "IN_REVIEW" && isSuperAdmin && (
