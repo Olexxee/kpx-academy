@@ -15,6 +15,7 @@ import {
   type LegalDocumentType,
 } from "../../features/legalDocuments/legalDocuments.api";
 import { useAuthStore } from "../../features/auth/auth.store";
+import { getRegistrationLegalDocuments } from "../../features/payment/payments.api";
 
 const documentTypes: { value: LegalDocumentType; label: string }[] = [
   { value: "PRIVACY_NOTICE", label: "Privacy Notice" },
@@ -45,9 +46,6 @@ const toLocalDateTime = (value?: string | null) => {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
 };
 
-const requiredTypes: LegalDocumentType[] = ["PRIVACY_NOTICE", "STUDENT_TERMS"];
-const conditionalTypes: LegalDocumentType[] = ["GUARDIAN_AUTHORIZATION"];
-
 export default function AdminLegalDocumentsPage() {
   const client = useQueryClient();
   const role = useAuthStore((state) => state.user?.role ?? null);
@@ -67,6 +65,10 @@ export default function AdminLegalDocumentsPage() {
   const documents = useQuery({
     queryKey: ["legal-documents", "admin"],
     queryFn: getAdminLegalDocuments,
+  });
+  const registrationReadiness = useQuery({
+    queryKey: ["legal-documents", "registration"],
+    queryFn: getRegistrationLegalDocuments,
   });
   const history = useQuery({
     queryKey: ["legal-documents", "history", historyTarget],
@@ -156,19 +158,17 @@ export default function AdminLegalDocumentsPage() {
     },
   });
 
-  const currentPublishedTypes = useMemo(() => {
-    const now = Date.now();
-    const current = new Set<LegalDocumentType>();
-    for (const document of documents.data ?? []) {
-      if (document.status !== "PUBLISHED") continue;
-      if (document.effectiveAt && new Date(document.effectiveAt).getTime() > now) continue;
-      current.add(document.documentType);
-    }
-    return current;
-  }, [documents.data]);
-
-  const missingRequired = requiredTypes.filter((type) => !currentPublishedTypes.has(type));
-  const missingConditional = conditionalTypes.filter((type) => !currentPublishedTypes.has(type));
+  const missingRequired = [
+    ...new Set([
+      ...(registrationReadiness.data?.missingTypes ?? []).filter((type) => type !== "GUARDIAN_AUTHORIZATION"),
+    ]),
+  ];
+  const missingConditional = [
+    ...new Set([
+      ...(registrationReadiness.data?.conditionalMissingTypes ?? []),
+      ...(registrationReadiness.data?.missingTypes ?? []).filter((type) => type === "GUARDIAN_AUTHORIZATION"),
+    ]),
+  ];
 
   const startEdit = (document: LegalDocumentRecord) => {
     setEditing(document);
