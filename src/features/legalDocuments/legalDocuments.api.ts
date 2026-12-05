@@ -22,7 +22,11 @@ export interface LegalDocumentRecord {
   contentHash: string;
   status: LegalDocumentStatus;
   effectiveAt: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  approvedAt: string | null;
   publishedAt: string | null;
+  retiredAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
