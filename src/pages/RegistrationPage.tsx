@@ -13,6 +13,7 @@ import {
 } from "../features/payment/payments.api";
 import { useTrainingPrograms } from "../features/training/hooks/useTrainingPrograms";
 import { Container } from "../components/ui/Container";
+import { getMissingRegistrationLegalDocuments } from "../features/payment/legalDocumentReadiness";
 
 interface RegistrationFormValues {
   fullName: string;
@@ -131,21 +132,6 @@ export default function RegistrationForm() {
   const getLegalDocument = (documentType: "PRIVACY_NOTICE" | "STUDENT_TERMS" | "GUARDIAN_AUTHORIZATION") =>
     registrationLegalDocuments?.documents.find((document) => document.documentType === documentType);
 
-  const getMissingDocumentsForAgeBand = (
-    documents: RegistrationLegalDocumentsResponse | null,
-    requireGuardianAuthorization: boolean,
-  ) => {
-    if (!documents) return ["PRIVACY_NOTICE", "STUDENT_TERMS"];
-    const missing = [
-      ...(documents.missingTypes ?? []),
-      ...(documents.conditionalMissingTypes ?? []),
-    ];
-    const uniqueMissing = [...new Set(missing)];
-    return requireGuardianAuthorization
-      ? uniqueMissing
-      : uniqueMissing.filter((type) => type !== "GUARDIAN_AUTHORIZATION");
-  };
-
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -204,7 +190,7 @@ export default function RegistrationForm() {
   const handlePaymentResponse = async (payment: Awaited<ReturnType<typeof initializePayment>>, checkoutData: InitializePaymentData) => {
     if (payment.guardianVerificationRequired) {
       const documents = await getRegistrationLegalDocuments();
-      const missingForMinor = getMissingDocumentsForAgeBand(documents, true);
+      const missingForMinor = getMissingRegistrationLegalDocuments(documents, true);
       if (missingForMinor.length > 0) {
         throw new Error(`Required legal documents are not published: ${missingForMinor.join(", ")}`);
       }
@@ -303,7 +289,7 @@ export default function RegistrationForm() {
       setPaymentError(`Unable to load the current legal documents: ${legalDocumentsError}`);
       return;
     }
-    const missingForStudent = getMissingDocumentsForAgeBand(registrationLegalDocuments, isMinor);
+    const missingForStudent = getMissingRegistrationLegalDocuments(registrationLegalDocuments, isMinor);
     if (!registrationLegalDocuments || missingForStudent.length > 0) {
       const missing = missingForStudent.join(", ") || "registration legal documents";
       setPaymentError(`Registration is temporarily unavailable because these required documents are not published: ${missing}.`);
@@ -345,7 +331,7 @@ export default function RegistrationForm() {
       setGuardianError("The parent or guardian must acknowledge the Privacy Notice and accept the Student Terms and Guardian Authorization.");
       return;
     }
-    const missingForGuardian = getMissingDocumentsForAgeBand(registrationLegalDocuments, true);
+    const missingForGuardian = getMissingRegistrationLegalDocuments(registrationLegalDocuments, true);
     if (!registrationLegalDocuments || missingForGuardian.length > 0) {
       setGuardianError(`The current registration legal documents are unavailable: ${missingForGuardian.join(", ")}. Reload the page and try again.`);
       return;
