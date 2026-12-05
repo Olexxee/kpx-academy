@@ -60,6 +60,7 @@ export interface LegalDocumentApprovalEvidence {
 
 export interface LegalDocumentAuditEvent {
   id: string;
+  actorAdminId: string | null;
   actorNameSnapshot: string | null;
   actorRoleSnapshot: string | null;
   action: string;
