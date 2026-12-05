@@ -6,7 +6,7 @@
 ## Admin legal-document management
 
 The admin legal-document workspace now supports:
-- creating and editing draft versions;
+- creating and editing draft versions, including date-only effective-date selection; required registration documents cannot be submitted until the effective date is set and the content Version/Effective date lines match the registry values;
 - complete-text preview;
 - submitting a draft for review;
 - showing the review, approval, publication and withdrawal states/timestamps;
@@ -17,7 +17,7 @@ The admin legal-document workspace now supports:
 - viewing append-only administrator audit history;
 - displaying registration blockers from effective published versions.
 
-The UI does not treat an AI-generated draft as legally approved. Approval is an administrator attestation that the external legal and privacy reviews and Academy factual checks have occurred. The internal reference is an audit pointer, not independent proof.
+The UI does not treat an AI-generated draft as legally approved. It also explains that an incomplete draft can be saved but cannot enter review until its required sections, version and effective date are complete. Approval is an administrator attestation that the external legal and privacy reviews and Academy factual checks have occurred. The internal reference is an audit pointer, not independent proof.
 
 The backend enforces authorization. ADMIN can create/edit/submit and view history; SUPER_ADMIN can request changes, approve, publish and withdraw. Hiding controls in the frontend is not a security boundary.
 
