@@ -39,12 +39,8 @@ const emptyForm = {
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-[#2A7F7F] focus:ring-2 focus:ring-[#2A7F7F]/15";
 const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString() : "Not set";
-const toLocalDateTime = (value?: string | null) => {
-  if (!value) return "";
-  const date = new Date(value);
-  const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
-};
+const toDateInputValue = (value?: string | null) =>
+  value ? new Date(value).toISOString().slice(0, 10) : "";
 
 export default function AdminLegalDocumentsPage() {
   const client = useQueryClient();
@@ -177,7 +173,7 @@ export default function AdminLegalDocumentsPage() {
       version: document.version,
       title: document.title,
       content: document.content,
-      effectiveAt: toLocalDateTime(document.effectiveAt),
+      effectiveAt: toDateInputValue(document.effectiveAt),
     });
     setNotice("");
   };
@@ -260,8 +256,8 @@ export default function AdminLegalDocumentsPage() {
             <span className="mt-1 block text-xs font-normal text-slate-500">{form.content.length.toLocaleString()} / 200,000 characters. Required registration documents must include complete sections, a Version line matching the registry version, and an Effective date matching this field. Unresolved placeholders block submission.</span>
           </label>
           <label className="block text-sm font-semibold text-slate-700 md:col-span-2">Effective date (required before review for registration documents)
-            <input type="datetime-local" value={form.effectiveAt} onChange={(event) => setForm((current) => ({ ...current, effectiveAt: event.target.value }))} className={inputClass} />
-            <span className="mt-1 block text-xs font-normal text-slate-500">Drafts may be saved without a date, but Privacy Notice, Student Terms and Guardian Authorization cannot be submitted for review until this date is set and the document's Effective date line matches it.</span>
+            <input type="date" value={form.effectiveAt} onChange={(event) => setForm((current) => ({ ...current, effectiveAt: event.target.value }))} className={inputClass} />
+            <span className="mt-1 block text-xs font-normal text-slate-500">Drafts may be saved without a date, but Privacy Notice, Student Terms and Guardian Authorization cannot be submitted for review until this date is set and the document's Effective date line matches this YYYY-MM-DD date.</span>
           </label>
         </div>
         {save.isError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage(save.error, "Could not save this legal document.")}</p>}
