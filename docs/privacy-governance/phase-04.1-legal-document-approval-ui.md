@@ -1,6 +1,6 @@
 # Phase 04.1 — Legal-document approval UI and registration readiness
 
-**Status:** Implementation branch; awaiting backend API merge, frontend CI and review. No production deployment or legal publication has been performed.  
+**Status:** Frontend CI passed on 5 December 2026. Awaiting backend migration/API deployment and pull-request review; no production deployment or legal publication has been performed. No production deployment or legal publication has been performed.  
 **Date:** 5 December 2026
 
 ## Admin legal-document management
