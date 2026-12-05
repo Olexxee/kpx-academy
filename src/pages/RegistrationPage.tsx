@@ -132,6 +132,8 @@ export default function RegistrationForm() {
   const getLegalDocument = (documentType: "PRIVACY_NOTICE" | "STUDENT_TERMS" | "GUARDIAN_AUTHORIZATION") =>
     registrationLegalDocuments?.documents.find((document) => document.documentType === documentType);
 
+  const missingForCurrentAge = getMissingRegistrationLegalDocuments(registrationLegalDocuments, isMinor);
+
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -695,9 +697,9 @@ export default function RegistrationForm() {
 
                 {legalDocumentsLoading && <p className="text-sm text-text-muted">Loading current legal documents...</p>}
                 {legalDocumentsError && <p role="alert" className="text-sm text-error">Unable to load legal documents: {legalDocumentsError}</p>}
-                {registrationLegalDocuments?.missingTypes.length ? (
+                {registrationLegalDocuments && missingForCurrentAge.length > 0 ? (
                   <p role="status" className="rounded-control border border-border bg-surface p-4 text-sm text-text-muted">
-                    Registration cannot proceed until the Academy publishes: {registrationLegalDocuments.missingTypes.join(", ")}.
+                    Registration cannot proceed until the Academy publishes: {missingForCurrentAge.join(", ")}.
                   </p>
                 ) : null}
                 {paymentError && <div role="alert" className="rounded-control border border-error/20 bg-error/5 p-4 text-sm text-error">{paymentError}</div>}
