@@ -118,6 +118,7 @@ const routeDefinitions = [
       { path: "/faq", element: <FaqPage /> },
       { path: "/privacy", element: <LegalDocumentPage documentType="PRIVACY_NOTICE" fallbackTitle="Privacy Notice" /> },
       { path: "/terms", element: <LegalDocumentPage documentType="STUDENT_TERMS" fallbackTitle="Student Terms" /> },
+      { path: "/guardian-authorization", element: <LegalDocumentPage documentType="GUARDIAN_AUTHORIZATION" fallbackTitle="Guardian Authorization" /> },
       { path: "/refunds", element: <LegalDocumentPage documentType="REFUND_POLICY" fallbackTitle="Refund and Cancellation Policy" /> },
       { path: "/copyright", element: <LegalDocumentPage documentType="COPYRIGHT_POLICY" fallbackTitle="Copyright and IP Policy" /> },
       { path: "/cookies", element: <LegalDocumentPage documentType="COOKIE_NOTICE" fallbackTitle="Cookie Notice" /> },

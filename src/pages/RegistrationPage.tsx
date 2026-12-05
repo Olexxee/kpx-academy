@@ -13,6 +13,7 @@ import {
 } from "../features/payment/payments.api";
 import { useTrainingPrograms } from "../features/training/hooks/useTrainingPrograms";
 import { Container } from "../components/ui/Container";
+import { getMissingRegistrationLegalDocuments } from "../features/payment/legalDocumentReadiness";
 
 interface RegistrationFormValues {
   fullName: string;
@@ -131,6 +132,8 @@ export default function RegistrationForm() {
   const getLegalDocument = (documentType: "PRIVACY_NOTICE" | "STUDENT_TERMS" | "GUARDIAN_AUTHORIZATION") =>
     registrationLegalDocuments?.documents.find((document) => document.documentType === documentType);
 
+  const missingForCurrentAge = getMissingRegistrationLegalDocuments(registrationLegalDocuments, isMinor);
+
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -189,8 +192,9 @@ export default function RegistrationForm() {
   const handlePaymentResponse = async (payment: Awaited<ReturnType<typeof initializePayment>>, checkoutData: InitializePaymentData) => {
     if (payment.guardianVerificationRequired) {
       const documents = await getRegistrationLegalDocuments();
-      if (documents.missingTypes.length > 0) {
-        throw new Error(`Required legal documents are not published: ${documents.missingTypes.join(", ")}`);
+      const missingForMinor = getMissingRegistrationLegalDocuments(documents, true);
+      if (missingForMinor.length > 0) {
+        throw new Error(`Required legal documents are not published: ${missingForMinor.join(", ")}`);
       }
       setRegistrationLegalDocuments(documents);
       setPendingCheckoutData(checkoutData);
@@ -287,8 +291,9 @@ export default function RegistrationForm() {
       setPaymentError(`Unable to load the current legal documents: ${legalDocumentsError}`);
       return;
     }
-    if (!registrationLegalDocuments || registrationLegalDocuments.missingTypes.length > 0) {
-      const missing = registrationLegalDocuments?.missingTypes.join(", ") || "registration legal documents";
+    const missingForStudent = getMissingRegistrationLegalDocuments(registrationLegalDocuments, isMinor);
+    if (!registrationLegalDocuments || missingForStudent.length > 0) {
+      const missing = missingForStudent.join(", ") || "registration legal documents";
       setPaymentError(`Registration is temporarily unavailable because these required documents are not published: ${missing}.`);
       return;
     }
@@ -328,8 +333,9 @@ export default function RegistrationForm() {
       setGuardianError("The parent or guardian must acknowledge the Privacy Notice and accept the Student Terms and Guardian Authorization.");
       return;
     }
-    if (!registrationLegalDocuments || registrationLegalDocuments.missingTypes.length > 0) {
-      setGuardianError("The current registration legal documents are unavailable. Reload the page and try again.");
+    const missingForGuardian = getMissingRegistrationLegalDocuments(registrationLegalDocuments, true);
+    if (!registrationLegalDocuments || missingForGuardian.length > 0) {
+      setGuardianError(`The current registration legal documents are unavailable: ${missingForGuardian.join(", ")}. Reload the page and try again.`);
       return;
     }
     const privacyDocument = getLegalDocument("PRIVACY_NOTICE");
@@ -427,6 +433,9 @@ export default function RegistrationForm() {
                     <details key={document.id} className="border-b border-border pb-3 last:border-0">
                       <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                      <Link to={document.documentType === "PRIVACY_NOTICE" ? "/privacy" : document.documentType === "STUDENT_TERMS" ? "/terms" : "/guardian-authorization"} className="mt-3 inline-flex text-sm font-semibold text-secondary underline underline-offset-4">
+                        Open current published document
+                      </Link>
                     </details>
                   ))}
                 </div>
@@ -667,6 +676,9 @@ export default function RegistrationForm() {
                         <details key={document.id} className="rounded-control border border-border bg-surface p-4">
                           <summary className="cursor-pointer font-semibold text-primary">{document.title} (version {document.version})</summary>
                           <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-text-muted">{document.content}</p>
+                          <Link to={type === "PRIVACY_NOTICE" ? "/privacy" : "/terms"} className="mt-3 inline-flex text-sm font-semibold text-secondary underline underline-offset-4">
+                            Open current published document
+                          </Link>
                         </details>
                       ) : (
                         <p key={type} className="text-sm text-error">The current {type.replaceAll("_", " ").toLowerCase()} is not published.</p>
@@ -685,9 +697,9 @@ export default function RegistrationForm() {
 
                 {legalDocumentsLoading && <p className="text-sm text-text-muted">Loading current legal documents...</p>}
                 {legalDocumentsError && <p role="alert" className="text-sm text-error">Unable to load legal documents: {legalDocumentsError}</p>}
-                {registrationLegalDocuments?.missingTypes.length ? (
+                {registrationLegalDocuments && missingForCurrentAge.length > 0 ? (
                   <p role="status" className="rounded-control border border-border bg-surface p-4 text-sm text-text-muted">
-                    Registration cannot proceed until the Academy publishes: {registrationLegalDocuments.missingTypes.join(", ")}.
+                    Registration cannot proceed until the Academy publishes: {missingForCurrentAge.join(", ")}.
                   </p>
                 ) : null}
                 {paymentError && <div role="alert" className="rounded-control border border-error/20 bg-error/5 p-4 text-sm text-error">{paymentError}</div>}
