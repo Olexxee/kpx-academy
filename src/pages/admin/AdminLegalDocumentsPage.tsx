@@ -356,6 +356,7 @@ export default function AdminLegalDocumentsPage() {
                     <li key={event.id} className="border-l-2 border-slate-300 pl-3">
                       <p className="text-sm font-semibold text-slate-800">{event.action.replaceAll("_", " ")}</p>
                       <p className="text-xs text-slate-500">{formatDate(event.createdAt)} · {event.actorNameSnapshot ?? "Unknown administrator"} ({event.actorRoleSnapshot ?? "unknown role"})</p>
+                      {event.actorAdminId && <p className="text-[11px] text-slate-400">Administrator ID: {event.actorAdminId}</p>}
                       {event.reason && <p className="mt-1 text-xs text-slate-600">{event.reason}</p>}
                       {event.metadata && <pre className="mt-1 overflow-auto whitespace-pre-wrap text-[11px] text-slate-500">{JSON.stringify(event.metadata, null, 2)}</pre>}
                     </li>
