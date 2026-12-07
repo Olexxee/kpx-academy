@@ -3,7 +3,7 @@ name: Frontend CI
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, fix/legal-registration-readiness]
 
 jobs:
   verify:

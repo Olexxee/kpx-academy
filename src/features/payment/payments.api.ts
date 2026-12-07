@@ -64,6 +64,7 @@ export interface RegistrationLegalDocument {
 export interface RegistrationLegalDocumentsResponse {
   documents: RegistrationLegalDocument[];
   missingTypes: string[];
+  conditionalMissingTypes?: string[];
 }
 
 export interface GuardianAuthorizationDocument {
